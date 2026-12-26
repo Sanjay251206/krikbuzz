@@ -127,11 +127,11 @@ export function Scoreboard({ snapshot, status, cutCountdown }: ScoreboardProps) 
 
         {/* Center Hero: Matchup & Big Score */}
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-sm font-black text-zinc-950 shadow-lg shadow-emerald-500/25 sm:h-14 sm:w-14 sm:text-base">
               {teamInitials(snapshot.battingTeam)}
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate text-lg font-black tracking-tight sm:text-2xl">
                 {snapshot.battingTeam}
               </p>
@@ -144,7 +144,7 @@ export function Scoreboard({ snapshot, status, cutCountdown }: ScoreboardProps) 
             </div>
           </div>
 
-          <div className="flex items-baseline justify-between gap-4 sm:block sm:text-right">
+          <div className="flex shrink-0 flex-wrap items-baseline justify-between gap-3 sm:flex-col sm:items-end sm:gap-1.5">
             <div
               key={`${snapshot.score.runs}-${snapshot.score.wickets}-${snapshot.score.overs}`}
               className="animate-score-pop text-4xl font-black tracking-tight tabular-nums leading-none sm:text-5xl"

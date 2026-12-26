@@ -424,7 +424,7 @@ export default function MatchCentrePage() {
 
       {/* Navigation Pill Tabs */}
       <nav aria-label="Match centre tabs" className="mx-auto mt-4 w-full max-w-6xl px-3 sm:px-4">
-        <div className="grid grid-cols-5 gap-1.5 rounded-2xl border border-zinc-200/80 bg-zinc-100/90 p-1.5 dark:border-zinc-800/80 dark:bg-zinc-900/90 lg:max-w-xl">
+        <div className="flex w-full items-center gap-1 rounded-2xl border border-zinc-200/80 bg-zinc-100/90 p-1.5 dark:border-zinc-800/80 dark:bg-zinc-900/90 lg:max-w-xl">
           {(
             [
               ["live", "Live"],
@@ -438,10 +438,10 @@ export default function MatchCentrePage() {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`min-h-[42px] rounded-xl text-xs font-bold transition-all sm:text-sm ${
+              className={`min-h-[44px] flex-1 whitespace-nowrap rounded-xl px-1.5 text-[11px] font-bold transition-all active:scale-95 sm:px-3 sm:text-sm ${
                 tab === id
                   ? "bg-white text-zinc-950 shadow-md dark:bg-accent dark:text-zinc-950 dark:shadow-emerald-500/25"
-                  : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                  : "text-zinc-600 hover:bg-white/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-white"
               }`}
               aria-current={tab === id ? "page" : undefined}
             >
@@ -452,7 +452,7 @@ export default function MatchCentrePage() {
       </nav>
 
       {/* Main Content + Desktop Side Rail */}
-      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-4 px-3 py-4 pb-12 sm:px-4 lg:grid-cols-[1fr_360px]">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-start gap-4 px-3 py-4 pb-8 sm:px-4 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
           {/* LIVE FEED */}
           {tab === "live" && (
@@ -799,6 +799,15 @@ export default function MatchCentrePage() {
           </div>
         </aside>
       </main>
+
+      <footer className="mt-auto border-t border-zinc-200/70 py-5 text-center text-[11px] text-zinc-500 dark:border-zinc-800/70">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4">
+          <span className="font-semibold">
+            Krikbuzz Live · Every number has a receipt. No ball gets lost.
+          </span>
+          <span>Points only — no real money or wagering</span>
+        </div>
+      </footer>
 
       <AuthModal
         open={authOpen}

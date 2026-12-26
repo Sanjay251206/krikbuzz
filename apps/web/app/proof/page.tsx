@@ -8,7 +8,7 @@ export default function ProofPage() {
   const stream = useMatchStream(MATCH_ID);
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#090d11] dark:text-zinc-100">
+    <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-100">
       <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-[#090d11]/85">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2.5">

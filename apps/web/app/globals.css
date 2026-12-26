@@ -45,8 +45,24 @@ body {
     linear-gradient(180deg, rgba(0, 184, 92, 0.05) 0%, transparent 100%);
 }
 
-/* Ambient app canvas glow */
+/* Ambient app canvas glow (bright daylight light theme default) */
+body {
+  background-color: #f4f7f5;
+  background-image: radial-gradient(
+      ellipse 70% 40% at 50% -10%,
+      rgba(0, 184, 92, 0.12),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 45% 30% at 95% 10%,
+      rgba(14, 165, 233, 0.08),
+      transparent 65%
+    );
+  background-attachment: fixed;
+}
+
 .dark body {
+  background-color: #090d11;
   background-image: radial-gradient(
       ellipse 60% 35% at 50% -10%,
       rgba(0, 184, 92, 0.11),

@@ -17,8 +17,8 @@ export default function RootLayout({
   const hasClerkKey = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="min-h-screen bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen bg-[#f4f7f5] text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
         {hasClerkKey ? <ClerkProvider>{children}</ClerkProvider> : children}
       </body>
     </html>

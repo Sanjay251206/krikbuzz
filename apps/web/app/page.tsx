@@ -56,7 +56,7 @@ function formatBallBadge(b: BallMessage) {
 export default function MatchCentrePage() {
   const stream = useMatchStream(MATCH_ID);
   const [tab, setTab] = useState<Tab>("live");
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<PublicUser | null>(null);
@@ -334,7 +334,7 @@ export default function MatchCentrePage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 dark:bg-[#090d11] dark:text-zinc-100">
+    <div className="min-h-screen flex flex-col bg-transparent text-zinc-900 dark:text-zinc-100">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {stream.announcement}
       </div>

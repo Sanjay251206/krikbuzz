@@ -375,16 +375,16 @@ export default function MatchCentrePage() {
                         if (el) ballRowRefs.current.set(b.seq, el);
                         else ballRowRefs.current.delete(b.seq);
                       }}
-                      className={`rounded-xl border p-3 transition ${
+                      className={`rounded-xl border border-l-4 p-3.5 shadow-sm transition ${
                         isHighlighted
-                          ? "border-amber-400 bg-amber-500/10 ring-2 ring-amber-400/50"
+                          ? "border-amber-400 border-l-amber-400 bg-amber-500/10 ring-2 ring-amber-400/50"
                           : b.wicket
-                            ? "border-rose-500/40 bg-rose-500/5"
+                            ? "border-rose-500/30 border-l-rose-500 bg-rose-500/5"
                             : b.runsBat === 6
-                              ? "border-amber-500/40 bg-amber-500/5"
+                              ? "border-amber-500/30 border-l-amber-400 bg-amber-500/5"
                               : b.runsBat === 4
-                                ? "border-accent/40 bg-accent/5"
-                                : "border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900/60"
+                                ? "border-accent/30 border-l-accent bg-accent/5"
+                                : "border-zinc-200 border-l-zinc-300 bg-white dark:border-zinc-800 dark:border-l-zinc-700 dark:bg-zinc-900/60"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">

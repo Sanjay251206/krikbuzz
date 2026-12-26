@@ -22,6 +22,7 @@ export interface AppConfig {
   groqApiKey: string;
   groqModel: string;
   aiCommentaryEnabled: boolean;
+  clerkSecretKey: string;
 }
 
 const WEAK_SECRETS = new Set([
@@ -78,5 +79,6 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     groqModel: overrides.groqModel ?? process.env.GROQ_MODEL ?? "openai/gpt-oss-20b",
     aiCommentaryEnabled:
       overrides.aiCommentaryEnabled ?? process.env.AI_COMMENTARY_ENABLED !== "false",
+    clerkSecretKey: overrides.clerkSecretKey ?? process.env.CLERK_SECRET_KEY ?? "",
   };
 }

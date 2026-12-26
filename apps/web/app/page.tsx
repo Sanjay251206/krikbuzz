@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type {
   AskResponse,
@@ -12,7 +12,10 @@ import type {
 import { api, ApiError, clearStoredAuth, loadStoredAuth, MATCH_ID } from "../lib/api";
 import { useMatchStream } from "../lib/useMatchStream";
 import { AuthModal } from "../components/AuthModal";
+import { ClerkAuthBridge } from "../components/ClerkAuthBridge";
 import { Scoreboard } from "../components/Scoreboard";
+
+const CLERK_ENABLED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 type Tab = "live" | "predict" | "chat" | "ask" | "leaderboard";
 
@@ -89,7 +92,13 @@ export default function MatchCentrePage() {
   // Leaderboard me row
   const [lbMe, setLbMe] = useState<{ rank: number; name: string; points: number; exact: number; played: number } | null>(null);
 
+  const handleClerkToken = useCallback((t: string | null, u: PublicUser | null) => {
+    setToken(t);
+    setUser(u);
+  }, []);
+
   useEffect(() => {
+    if (CLERK_ENABLED) return;
     const stored = loadStoredAuth();
     setToken(stored.token);
     setUser(stored.user);
@@ -249,7 +258,9 @@ export default function MatchCentrePage() {
             >
               {dark ? "☀" : "☾"}
             </button>
-            {user ? (
+            {CLERK_ENABLED ? (
+              <ClerkAuthBridge onTokenChange={handleClerkToken} />
+            ) : user ? (
               <button
                 type="button"
                 onClick={handleLogout}

@@ -1,7 +1,9 @@
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
+import { verifyToken as verifyClerkToken } from "@clerk/backend";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Role } from "@krikbuzz/schema";
+import type { Database } from "./db/index.js";
 
 export interface JwtPayload {
   sub: string;
@@ -55,19 +57,72 @@ function extractBearer(req: FastifyRequest): string | null {
   return token || null;
 }
 
-export function createAuthHooks(jwtSecret: string) {
-  function attachUser(req: FastifyRequest): JwtPayload | null {
+export function createAuthHooks(
+  jwtSecret: string,
+  clerkSecretKey = "",
+  db?: Database
+) {
+  /**
+   * Verifies a Bearer token against:
+   * 1. Krikbuzz HS256 JWT (used by required /api/auth/login & /api/auth/signup contract)
+   * 2. Clerk session JWT (when CLERK_SECRET_KEY is configured), syncing the real user into Postgres
+   */
+  async function attachUser(req: FastifyRequest): Promise<JwtPayload | null> {
     const token = extractBearer(req);
     if (!token) return null;
-    return verifyToken(token, jwtSecret);
+
+    // 1. Check Krikbuzz JWT first (fast local verify)
+    const localUser = verifyToken(token, jwtSecret);
+    if (localUser) return localUser;
+
+    // 2. Check Clerk session JWT (RS256 via @clerk/backend)
+    if (clerkSecretKey) {
+      try {
+        const claims = await verifyClerkToken(token, { secretKey: clerkSecretKey });
+        const clerkId = claims.sub;
+        if (!clerkId) return null;
+
+        const email =
+          (typeof claims.email === "string" && claims.email) ||
+          `${clerkId}@clerk.local`;
+        const name =
+          (typeof claims.name === "string" && claims.name) ||
+          (typeof claims.first_name === "string" && claims.first_name) ||
+          email.split("@")[0];
+
+        let role: Role = "fan";
+        if (db) {
+          const existing = await db.query<{ role: Role; name: string }>(
+            "SELECT role, name FROM users WHERE id = $1",
+            [clerkId]
+          );
+          if (existing.rows[0]) {
+            role = existing.rows[0].role;
+          } else {
+            await db.query(
+              `INSERT INTO users (id, email, name, pass_hash, role)
+               VALUES ($1, $2, $3, 'clerk-managed', 'fan')
+               ON CONFLICT (email) DO NOTHING`,
+              [clerkId, email.toLowerCase(), name]
+            );
+          }
+        }
+
+        return { sub: clerkId, email: email.toLowerCase(), name, role };
+      } catch {
+        return null;
+      }
+    }
+
+    return null;
   }
 
   async function optionalAuth(req: FastifyRequest, _reply: FastifyReply) {
-    (req as FastifyRequest & { user?: JwtPayload | null }).user = attachUser(req);
+    (req as FastifyRequest & { user?: JwtPayload | null }).user = await attachUser(req);
   }
 
   async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
-    const user = attachUser(req);
+    const user = await attachUser(req);
     if (!user) {
       return reply.code(401).send({
         error: { code: "UNAUTHORIZED", message: "Valid authentication token required." },
@@ -77,7 +132,7 @@ export function createAuthHooks(jwtSecret: string) {
   }
 
   async function requireAdmin(req: FastifyRequest, reply: FastifyReply) {
-    const user = attachUser(req);
+    const user = await attachUser(req);
     if (!user) {
       return reply.code(401).send({
         error: { code: "UNAUTHORIZED", message: "Valid authentication token required." },

@@ -152,7 +152,11 @@ export async function buildApp(db: Database, config: AppConfig): Promise<AppCont
     });
   });
 
-  const { optionalAuth, requireAuth, requireAdmin } = createAuthHooks(config.jwtSecret);
+  const { optionalAuth, requireAuth, requireAdmin } = createAuthHooks(
+    config.jwtSecret,
+    config.clerkSecretKey,
+    db
+  );
   const chatLimiter = new SlidingWindowRateLimiter(5, 10_000, true); // 5 per 10s, rejected count
   const askLimiter = new SlidingWindowRateLimiter(20, 60_000, false);
 

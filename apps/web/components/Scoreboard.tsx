@@ -97,6 +97,8 @@ export function Scoreboard({ snapshot, status, cutCountdown }: ScoreboardProps) 
       className="mx-auto w-full max-w-6xl px-3 pt-4 sm:px-4"
     >
       <div className="scoreboard-surface relative overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/95 p-4 shadow-xl shadow-black/5 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-zinc-900/85 dark:shadow-black/40 sm:p-6">
+        {/* Animated broadcast top shimmer line */}
+        <div className="accent-shimmer-line absolute inset-x-0 top-0 h-[3px] opacity-90" />
         {/* Top bar: status & match info */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/70 pb-3 dark:border-zinc-800/70">
           <div className="flex flex-wrap items-center gap-2">

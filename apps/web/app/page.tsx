@@ -14,6 +14,7 @@ import { useMatchStream } from "../lib/useMatchStream";
 import { AuthModal } from "../components/AuthModal";
 import { ClerkAuthBridge } from "../components/ClerkAuthBridge";
 import { Scoreboard } from "../components/Scoreboard";
+import { ManhattanChart } from "../components/ManhattanChart";
 
 const CLERK_ENABLED = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -137,6 +138,13 @@ export default function MatchCentrePage() {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
+
+  // Register PWA service worker for offline scorecard support (Bonus feature)
+  useEffect(() => {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -456,7 +464,14 @@ export default function MatchCentrePage() {
         <div className="min-w-0">
           {/* LIVE FEED */}
           {tab === "live" && (
-            <div className="animate-tab-in space-y-2.5">
+            <div className="animate-tab-in space-y-3">
+              {stream.snapshot && (
+                <ManhattanChart
+                  balls={stream.balls}
+                  innings={stream.snapshot.innings}
+                  gameNo={stream.snapshot.gameNo}
+                />
+              )}
               {highlightedSeqs.size > 0 && (
                 <div className="flex items-center justify-between rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs">
                   <span className="font-semibold">
@@ -553,6 +568,31 @@ export default function MatchCentrePage() {
                     </span>
                   )}
                 </div>
+
+                {openOver && (
+                  <div className="mt-3">
+                    <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-zinc-500">
+                      <span>Window closes before Over {openOver.over} begins</span>
+                      <span className={openOver.ballsUntilLock <= 2 ? "font-bold text-amber-400" : ""}>
+                        {openOver.ballsUntilLock <= 2 ? "Closing soon!" : `${openOver.ballsUntilLock}/6 balls open`}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-6 gap-1">
+                      {[0, 1, 2, 3, 4, 5].map((i) => (
+                        <span
+                          key={i}
+                          className={`h-1.5 rounded-full transition-all duration-300 ${
+                            i < 6 - openOver.ballsUntilLock
+                              ? openOver.ballsUntilLock <= 2
+                                ? "bg-amber-400"
+                                : "bg-accent"
+                              : "bg-zinc-200 dark:bg-zinc-800"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="mt-5 grid grid-cols-3 gap-3">
                   {(["0-5", "6-10", "11+"] as PredictionBucket[]).map((bucket) => {

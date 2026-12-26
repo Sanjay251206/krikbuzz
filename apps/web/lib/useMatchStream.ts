@@ -304,7 +304,7 @@ export function useMatchStream(matchId = MATCH_ID) {
         ]);
         if (cancelled) return;
         setSnapshot(st.state);
-        const recent = bl.balls.slice(-60);
+        const recent = bl.balls.slice(-180);
         for (const b of recent) seenSeqRef.current.add(b.seq);
         if (recent.length > 0) {
           lastSeqRef.current = recent[recent.length - 1].seq;

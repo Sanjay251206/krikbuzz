@@ -9,6 +9,18 @@ Real-time cricket match centre with sequenced WebSocket ball streaming, determin
 - API / WebSocket Server (Render): *Pending deployment*
 - Demo Fan Login: `fan@krikbuzz.local` (password configured via `DEMO_FAN_PASSWORD` env var)
 
+## Authentication & Roles (Clerk + Competition JWT Contract)
+- **Primary Web Auth**: **Clerk Core 3** (`@clerk/nextjs` v7 in `apps/web`, `@clerk/backend` v3 in `apps/server`) providing real email OTP sign-up, `<SignInButton>`, `<SignUpButton>`, and `<UserButton>`. Clerk session tokens (RS256) are verified on the server and automatically synced into the Supabase Postgres `users` table (`role = 'fan'` by default).
+  - *Note for India users on Clerk Development Mode*: turn **OFF** Phone Number SMS in Clerk Dashboard → **User & authentication** so sign-up uses free Email OTP.
+- **Required API Contract**: `POST /api/auth/signup` and `POST /api/auth/login` remain active with `argon2id` (`19 MiB`, `2` iter, `1` par) + 24 h HS256 JWT so automated competition test suites work seamlessly.
+
+## Bonus & Standout Features
+- **Receipts**: Every `Ask` response returns `{ answer, asOfSeq, evidence: [seq] }`; tapping a receipt jumps to and highlights those exact deliveries in the live feed.
+- **Proof Screen (`/proof`)**: Connected fans, latest `seq`, clock-offset-corrected client-reported `p50`/`p99` delay, gaps/duplicates counters, and **"Cut my network (10 s)"** reconnect replay test.
+- **Catch Me Up**: Deterministic `"You missed N balls: X runs, Y wickets"` summary calculated with zero LLM calls.
+- **Live Manhattan Chart**: Pure SVG runs-per-over chart with crimson wicket dots and hover tooltips computed strictly from stored balls.
+- **PWA Offline Scorecard**: `manifest.webmanifest` + `sw.js` service worker caching the last scorecard shell for offline viewing.
+
 ## Architecture
 
 ```mermaid

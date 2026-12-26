@@ -32,32 +32,23 @@ const ASK_CHIPS = [
 
 function formatBallBadge(b: BallMessage) {
   if (b.wicket) {
-    return {
-      text: "WICKET",
-      cls: "bg-rose-600 text-white",
-    };
+    return { text: "WICKET", cls: "bg-rose-600 text-white shadow-sm shadow-rose-500/30" };
   }
   if (b.runsBat === 6) {
-    return {
-      text: "SIX",
-      cls: "bg-amber-500 text-zinc-950",
-    };
+    return { text: "SIX", cls: "bg-amber-400 text-zinc-950 shadow-sm shadow-amber-400/30" };
   }
   if (b.runsBat === 4) {
-    return {
-      text: "FOUR",
-      cls: "bg-accent text-zinc-950",
-    };
+    return { text: "FOUR", cls: "bg-accent text-zinc-950 shadow-sm shadow-emerald-500/30" };
   }
   if (b.extraType) {
     return {
       text: `${b.extraType.toUpperCase()} +${b.extraRuns}`,
-      cls: "bg-sky-500/20 text-sky-600 dark:text-sky-300",
+      cls: "bg-sky-500/15 text-sky-600 dark:text-sky-300",
     };
   }
   return {
     text: b.runsBat === 0 ? "DOT" : `${b.runsBat} RUN${b.runsBat === 1 ? "" : "S"}`,
-    cls: "bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200",
+    cls: "bg-zinc-200/80 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
   };
 }
 
@@ -69,30 +60,30 @@ export default function MatchCentrePage() {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<PublicUser | null>(null);
 
-  // Evidence highlighting from Ask receipts
   const [highlightedSeqs, setHighlightedSeqs] = useState<Set<number>>(new Set());
   const ballRowRefs = useRef<Map<number, HTMLLIElement>>(new Map());
 
-  // Predictions state
   const [myPredictions, setMyPredictions] = useState<PredictionRecord[]>([]);
   const [predBusy, setPredBusy] = useState(false);
   const [predMsg, setPredMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  // Chat state
   const [chatInput, setChatInput] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
   const [chatErr, setChatErr] = useState<string | null>(null);
 
-  // Ask state
   const [askInput, setAskInput] = useState("");
   const [askBusy, setAskBusy] = useState(false);
   const [askErr, setAskErr] = useState<string | null>(null);
   const [askHistory, setAskHistory] = useState<Array<{ q: string; res: AskResponse }>>([]);
 
-  // Leaderboard me row
-  const [lbMe, setLbMe] = useState<{ rank: number; name: string; points: number; exact: number; played: number } | null>(null);
+  const [lbMe, setLbMe] = useState<{
+    rank: number;
+    name: string;
+    points: number;
+    exact: number;
+    played: number;
+  } | null>(null);
 
-  // Brief celebration toast on FOUR / SIX / WICKET
   const [eventToast, setEventToast] = useState<{ seq: number; label: string; cls: string } | null>(null);
   const lastToastedSeqRef = useRef<number>(0);
 
@@ -108,19 +99,19 @@ export default function MatchCentrePage() {
       setEventToast({
         seq: newest.seq,
         label: `WICKET! ${newest.wicket.playerOut}`,
-        cls: "bg-rose-600 text-white shadow-rose-500/40",
+        cls: "bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-rose-500/40",
       });
     } else if (newest.runsBat === 6) {
       setEventToast({
         seq: newest.seq,
         label: `SIX! ${newest.striker}`,
-        cls: "bg-amber-400 text-zinc-950 shadow-amber-400/40",
+        cls: "bg-gradient-to-r from-amber-300 to-amber-500 text-zinc-950 shadow-amber-400/40",
       });
     } else if (newest.runsBat === 4) {
       setEventToast({
         seq: newest.seq,
         label: `FOUR! ${newest.striker}`,
-        cls: "bg-accent text-zinc-950 shadow-emerald-500/40",
+        cls: "bg-gradient-to-r from-emerald-400 to-accent text-zinc-950 shadow-emerald-500/40",
       });
     }
   }, [stream.balls]);
@@ -185,7 +176,7 @@ export default function MatchCentrePage() {
       setMyPredictions((prev) => [res.prediction, ...prev]);
       setPredMsg({
         type: "ok",
-        text: `Locked in ${bucket} for Innings ${openOver.innings}, Over ${openOver.over}!`,
+        text: `Locked in ${bucket} runs for Innings ${openOver.innings}, Over ${openOver.over}!`,
       });
     } catch (err) {
       setPredMsg({
@@ -243,9 +234,8 @@ export default function MatchCentrePage() {
     setTab("live");
     setTimeout(() => {
       const firstSeq = Math.max(...seqs);
-      const el = ballRowRefs.current.get(firstSeq);
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 100);
+      ballRowRefs.current.get(firstSeq)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
   }
 
   const openOver = stream.snapshot?.openOver ?? null;
@@ -258,26 +248,112 @@ export default function MatchCentrePage() {
       )
     : undefined;
 
+  const renderChatCard = (compact = false) => (
+    <div className="rounded-3xl border border-zinc-200/80 bg-white/95 p-4 shadow-lg shadow-black/5 dark:border-zinc-800/80 dark:bg-zinc-900/80 dark:shadow-black/30">
+      <div className="mb-3 flex items-center justify-between">
+        <div>
+          <h2 className="text-sm font-black tracking-tight sm:text-base">Fan Lounge</h2>
+          <p className="text-[11px] text-zinc-500">AI moderated · EN / HI / TA · 5/10 s</p>
+        </div>
+        <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-500">
+          LIVE CHAT
+        </span>
+      </div>
+
+      <div
+        className={`mb-3 space-y-2 overflow-y-auto rounded-2xl bg-zinc-50 p-3 dark:bg-zinc-950/70 ${
+          compact ? "h-[360px]" : "max-h-[400px]"
+        }`}
+      >
+        {stream.chatMessages.length === 0 ? (
+          <div className="flex h-full min-h-[120px] flex-col items-center justify-center text-center text-xs text-zinc-500">
+            <p className="font-semibold">No messages yet</p>
+            <p className="mt-0.5 text-[11px]">Be the first to react to the match!</p>
+          </div>
+        ) : (
+          stream.chatMessages.map((m) => (
+            <div
+              key={m.id}
+              className="flex items-start gap-2.5 rounded-xl bg-white p-2.5 text-xs shadow-sm dark:bg-zinc-900"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 text-[10px] font-black text-accent">
+                {m.userName.slice(0, 2).toUpperCase()}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate font-bold text-zinc-900 dark:text-white">
+                    {m.userName}
+                    {m.role === "admin" && (
+                      <span className="ml-1 rounded bg-amber-500/20 px-1 py-0.5 text-[9px] font-bold text-amber-400">
+                        ADMIN
+                      </span>
+                    )}
+                  </span>
+                  <span className="shrink-0 text-[10px] text-zinc-400">
+                    {new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                </div>
+                <p className="mt-0.5 break-words text-zinc-700 dark:text-zinc-300">{m.text}</p>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <form onSubmit={handleChatSend} className="flex gap-2">
+        <input
+          type="text"
+          maxLength={200}
+          value={chatInput}
+          onChange={(e) => setChatInput(e.target.value)}
+          placeholder={user ? "Say something about the over..." : "Sign in to join chat"}
+          className="min-h-[44px] flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3 text-sm transition focus:border-accent dark:border-zinc-700 dark:bg-zinc-950"
+        />
+        <button
+          type="submit"
+          disabled={chatBusy}
+          className="min-h-[44px] rounded-xl bg-accent px-4 text-sm font-black text-zinc-950 shadow-md shadow-emerald-500/20 transition hover:bg-accent-dark disabled:opacity-60"
+        >
+          Send
+        </button>
+      </form>
+      {chatErr && (
+        <p className="mt-2 rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-500">
+          {chatErr}
+        </p>
+      )}
+    </div>
+  );
+
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Screen-reader live region for wickets, boundaries & over ends */}
+    <div className="min-h-screen flex flex-col bg-zinc-50 text-zinc-900 dark:bg-[#090d11] dark:text-zinc-100">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {stream.announcement}
       </div>
 
-      {/* Top Header */}
-      <header className="border-b border-zinc-200 bg-white px-3 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent font-black text-zinc-950 text-sm">
+      {/* Live celebration toast */}
+      {eventToast && (
+        <div
+          key={eventToast.seq}
+          className={`animate-event-toast pointer-events-none fixed left-1/2 top-20 z-50 rounded-full px-5 py-2.5 text-sm font-black tracking-wide shadow-2xl ${eventToast.cls}`}
+        >
+          {eventToast.label}
+        </div>
+      )}
+
+      {/* Sleek Sticky Header */}
+      <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/85 backdrop-blur-xl dark:border-zinc-800/80 dark:bg-[#090d11]/85">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-accent font-black text-zinc-950 shadow-lg shadow-emerald-500/25">
               K
             </span>
             <div className="min-w-0">
               <h1 className="truncate text-sm font-black tracking-tight sm:text-base">
                 KRIKBUZZ <span className="text-accent">LIVE</span>
               </h1>
-              <p className="hidden text-[10px] text-zinc-500 sm:block">
-                Every number has a receipt. No ball gets lost.
+              <p className="hidden text-[10px] font-medium text-zinc-500 sm:block">
+                Every number has a receipt · No ball gets lost
               </p>
             </div>
           </div>
@@ -285,15 +361,16 @@ export default function MatchCentrePage() {
           <div className="flex items-center gap-1.5">
             <Link
               href="/proof"
-              className="inline-flex min-h-[44px] items-center rounded-lg border border-zinc-200 px-2.5 text-xs font-semibold hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-900"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-bold shadow-sm transition hover:border-accent hover:text-accent dark:border-zinc-800 dark:bg-zinc-900"
             >
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
               Proof
             </Link>
             <button
               type="button"
               onClick={() => setDark((d) => !d)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 text-sm hover:bg-zinc-100 dark:border-zinc-800 dark:hover:bg-zinc-900"
-              aria-label="Toggle light or dark theme"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-sm shadow-sm transition hover:border-accent dark:border-zinc-800 dark:bg-zinc-900"
+              aria-label="Toggle theme"
             >
               {dark ? "☀" : "☾"}
             </button>
@@ -303,7 +380,7 @@ export default function MatchCentrePage() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-zinc-200 px-2.5 text-xs font-semibold hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+                className="inline-flex min-h-[40px] items-center rounded-xl bg-zinc-200 px-3 text-xs font-bold hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700"
               >
                 <span className="max-w-[72px] truncate">{user.name}</span>
               </button>
@@ -311,7 +388,7 @@ export default function MatchCentrePage() {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="inline-flex min-h-[44px] items-center rounded-lg bg-accent px-3 text-xs font-bold text-zinc-950 hover:bg-accent-dark"
+                className="inline-flex min-h-[40px] items-center rounded-xl bg-accent px-3.5 text-xs font-black text-zinc-950 shadow-md shadow-emerald-500/20 hover:bg-accent-dark"
               >
                 Sign in
               </button>
@@ -320,7 +397,7 @@ export default function MatchCentrePage() {
         </div>
       </header>
 
-      {/* Sticky Scoreboard */}
+      {/* Hero Scoreboard */}
       <Scoreboard
         snapshot={stream.snapshot}
         status={stream.status}
@@ -329,15 +406,15 @@ export default function MatchCentrePage() {
 
       {/* Catch me up banner */}
       {stream.catchMeUp && (
-        <div className="mx-auto mt-2 w-full max-w-3xl px-3">
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-xs">
-            <p className="font-medium text-zinc-900 dark:text-zinc-100">
+        <div className="mx-auto mt-3 w-full max-w-6xl px-3 sm:px-4">
+          <div className="animate-ball-in flex items-center justify-between gap-2 rounded-2xl border border-accent/40 bg-emerald-500/10 px-4 py-2.5 text-xs">
+            <p className="font-semibold text-zinc-900 dark:text-emerald-200">
               {stream.catchMeUp.text}
             </p>
             <button
               type="button"
               onClick={stream.dismissCatchMeUp}
-              className="min-h-[36px] shrink-0 rounded-lg px-2 text-xs font-semibold text-accent hover:bg-accent/10"
+              className="rounded-lg px-2.5 py-1 font-bold text-accent hover:bg-accent/15"
             >
               Dismiss
             </button>
@@ -345,18 +422,15 @@ export default function MatchCentrePage() {
         </div>
       )}
 
-      {/* Navigation Tabs */}
-      <nav
-        aria-label="Match centre tabs"
-        className="mx-auto mt-2 w-full max-w-3xl px-3"
-      >
-        <div className="grid grid-cols-5 gap-1 rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-zinc-900">
+      {/* Navigation Pill Tabs */}
+      <nav aria-label="Match centre tabs" className="mx-auto mt-4 w-full max-w-6xl px-3 sm:px-4">
+        <div className="grid grid-cols-5 gap-1.5 rounded-2xl border border-zinc-200/80 bg-zinc-100/90 p-1.5 dark:border-zinc-800/80 dark:bg-zinc-900/90 lg:max-w-xl">
           {(
             [
               ["live", "Live"],
               ["predict", "Predict"],
               ["chat", "Chat"],
-              ["ask", "Ask"],
+              ["ask", "Ask AI"],
               ["leaderboard", "Ranks"],
             ] as Array<[Tab, string]>
           ).map(([id, label]) => (
@@ -364,10 +438,10 @@ export default function MatchCentrePage() {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`min-h-[44px] rounded-lg text-xs font-semibold transition sm:text-sm ${
+              className={`min-h-[42px] rounded-xl text-xs font-bold transition-all sm:text-sm ${
                 tab === id
-                  ? "bg-white text-zinc-950 shadow dark:bg-zinc-950 dark:text-white"
-                  : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                  ? "bg-white text-zinc-950 shadow-md dark:bg-accent dark:text-zinc-950 dark:shadow-emerald-500/25"
+                  : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white"
               }`}
               aria-current={tab === id ? "page" : undefined}
             >
@@ -377,377 +451,353 @@ export default function MatchCentrePage() {
         </div>
       </nav>
 
-      {/* Live event celebration toast (FOUR / SIX / WICKET) */}
-      {eventToast && (
-        <div
-          key={eventToast.seq}
-          className={`animate-event-toast pointer-events-none fixed left-1/2 top-20 z-50 rounded-full px-5 py-2 text-sm font-black tracking-wide shadow-xl ${eventToast.cls}`}
-        >
-          {eventToast.label}
-        </div>
-      )}
-
-      {/* Main Content */}
-      <main className="mx-auto w-full max-w-3xl flex-1 px-3 py-3 pb-10">
-        {/* LIVE FEED TAB */}
-        {tab === "live" && (
-          <div className="animate-tab-in space-y-2">
-            {highlightedSeqs.size > 0 && (
-              <div className="flex items-center justify-between rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
-                <span>
-                  Highlighting {highlightedSeqs.size} receipt ball{highlightedSeqs.size === 1 ? "" : "s"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setHighlightedSeqs(new Set())}
-                  className="font-semibold text-amber-500 hover:underline"
-                >
-                  Clear
-                </button>
-              </div>
-            )}
-
-            {stream.balls.length === 0 ? (
-              <div className="rounded-xl border border-zinc-200 p-6 text-center text-sm text-zinc-500 dark:border-zinc-800">
-                Waiting for live deliveries from the simulator...
-              </div>
-            ) : (
-              <ul className="space-y-2">
-                {stream.balls.map((b) => {
-                  const badge = formatBallBadge(b);
-                  const comm = stream.commentary[b.seq];
-                  const isHighlighted = highlightedSeqs.has(b.seq);
-                  return (
-                    <li
-                      key={b.seq}
-                      ref={(el) => {
-                        if (el) ballRowRefs.current.set(b.seq, el);
-                        else ballRowRefs.current.delete(b.seq);
-                      }}
-                      className={`animate-ball-in rounded-xl border border-l-4 p-3.5 shadow-sm transition hover:shadow-md ${
-                        isHighlighted
-                          ? "border-amber-400 border-l-amber-400 bg-amber-500/10 ring-2 ring-amber-400/50"
-                          : b.wicket
-                            ? "border-rose-500/30 border-l-rose-500 bg-rose-500/5"
-                            : b.runsBat === 6
-                              ? "border-amber-500/30 border-l-amber-400 bg-amber-500/5"
-                              : b.runsBat === 4
-                                ? "border-accent/30 border-l-accent bg-accent/5"
-                                : "border-zinc-200 border-l-zinc-300 bg-white dark:border-zinc-800 dark:border-l-zinc-700 dark:bg-zinc-900/60"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-xs font-bold tabular-nums text-zinc-500">
-                              {b.over - 1}.{b.legal ? b.ball : `${b.ball}*`}
-                            </span>
-                            <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${badge.cls}`}>
-                              {badge.text}
-                            </span>
-                            <span className="text-[10px] font-mono text-zinc-400">
-                              #{b.seq}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-sm font-medium">
-                            {b.bowler} to {b.striker}
-                          </p>
-                          {comm && (
-                            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
-                              {comm.text}{" "}
-                              <span className="ml-1 rounded bg-zinc-200 px-1 py-0.5 text-[9px] uppercase tracking-wider text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-                                {comm.source === "template" ? "template" : "AI"}
-                              </span>
-                            </p>
-                          )}
-                        </div>
-                        <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-zinc-500">
-                          {b.score.runs}/{b.score.wickets}
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        )}
-
-        {/* PREDICT TAB */}
-        {tab === "predict" && (
-          <div className="animate-tab-in space-y-4">
-            <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-base font-bold">Predict Next Over Runs</h2>
-                  <p className="text-xs text-zinc-500">
-                    10 pts exact · 3 pts adjacent · 0 pts otherwise · Points only
-                  </p>
-                </div>
-                {openOver && (
-                  <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-bold text-accent">
-                    Inn {openOver.innings} · Over {openOver.over} ({openOver.ballsUntilLock} balls left)
+      {/* Main Content + Desktop Side Rail */}
+      <main className="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 gap-4 px-3 py-4 pb-12 sm:px-4 lg:grid-cols-[1fr_360px]">
+        <div className="min-w-0">
+          {/* LIVE FEED */}
+          {tab === "live" && (
+            <div className="animate-tab-in space-y-2.5">
+              {highlightedSeqs.size > 0 && (
+                <div className="flex items-center justify-between rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-xs">
+                  <span className="font-semibold">
+                    Highlighting {highlightedSeqs.size} receipt ball{highlightedSeqs.size === 1 ? "" : "s"}
                   </span>
-                )}
-              </div>
-
-              <div className="mt-4 grid grid-cols-3 gap-2">
-                {(["0-5", "6-10", "11+"] as PredictionBucket[]).map((bucket) => {
-                  const picked = activePick?.bucket === bucket;
-                  return (
-                    <button
-                      key={bucket}
-                      type="button"
-                      disabled={predBusy || Boolean(activePick)}
-                      onClick={() => handlePredict(bucket)}
-                      className={`min-h-[56px] rounded-xl border text-center text-sm font-bold transition disabled:opacity-70 ${
-                        picked
-                          ? "border-accent bg-accent text-zinc-950"
-                          : "border-zinc-300 hover:border-accent hover:bg-accent/10 dark:border-zinc-700"
-                      }`}
-                    >
-                      {bucket}
-                      <span className="block text-[10px] font-normal opacity-80">runs</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {!user && (
-                <p className="mt-3 text-xs text-zinc-500">
-                  Sign in to lock in your prediction.
-                </p>
+                  <button
+                    type="button"
+                    onClick={() => setHighlightedSeqs(new Set())}
+                    className="font-bold text-amber-400 hover:underline"
+                  >
+                    Clear
+                  </button>
+                </div>
               )}
 
-              {predMsg && (
-                <p
-                  className={`mt-3 rounded-lg px-3 py-2 text-xs font-medium ${
-                    predMsg.type === "ok"
-                      ? "bg-accent/15 text-accent"
-                      : "bg-rose-500/15 text-rose-500"
-                  }`}
-                >
-                  {predMsg.text}
-                </p>
-              )}
-            </div>
-
-            <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-              <h3 className="mb-2 text-sm font-bold">My Picks</h3>
-              {myPredictions.length === 0 ? (
-                <p className="text-xs text-zinc-500">No predictions yet.</p>
+              {stream.balls.length === 0 ? (
+                <div className="rounded-3xl border border-zinc-200 bg-white p-10 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/60">
+                  Waiting for live deliveries from Supabase Postgres...
+                </div>
               ) : (
-                <ul className="divide-y divide-zinc-200 text-xs dark:divide-zinc-800">
-                  {myPredictions.map((p, i) => (
-                    <li key={`${p.gameNo}-${p.innings}-${p.over}-${i}`} className="flex items-center justify-between py-2">
-                      <span>
-                        G{p.gameNo} · Inn {p.innings} Ov {p.over} —{" "}
-                        <strong className="text-accent">{p.bucket}</strong>
-                      </span>
-                      <span className="tabular-nums font-semibold">
-                        {p.points !== null
-                          ? `${p.points} pts (actual ${p.actualRuns})`
-                          : p.status === "void"
-                            ? "Void"
-                            : "Pending"}
-                      </span>
-                    </li>
-                  ))}
+                <ul className="space-y-2.5">
+                  {stream.balls.map((b) => {
+                    const badge = formatBallBadge(b);
+                    const comm = stream.commentary[b.seq];
+                    const isHighlighted = highlightedSeqs.has(b.seq);
+                    return (
+                      <li
+                        key={b.seq}
+                        ref={(el) => {
+                          if (el) ballRowRefs.current.set(b.seq, el);
+                          else ballRowRefs.current.delete(b.seq);
+                        }}
+                        className={`animate-ball-in rounded-2xl border border-l-4 p-4 shadow-sm transition-all hover:shadow-md ${
+                          isHighlighted
+                            ? "border-amber-400 border-l-amber-400 bg-amber-500/10 ring-2 ring-amber-400/50"
+                            : b.wicket
+                              ? "border-rose-500/30 border-l-rose-500 bg-rose-500/5"
+                              : b.runsBat === 6
+                                ? "border-amber-500/30 border-l-amber-400 bg-amber-500/5"
+                                : b.runsBat === 4
+                                  ? "border-emerald-500/30 border-l-accent bg-emerald-500/5"
+                                  : "border-zinc-200/80 border-l-zinc-300 bg-white dark:border-zinc-800/80 dark:border-l-zinc-700 dark:bg-zinc-900/75"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="rounded-lg bg-zinc-100 px-2 py-0.5 font-mono text-xs font-black tabular-nums text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                                {b.over - 1}.{b.legal ? b.ball : `${b.ball}*`}
+                              </span>
+                              <span className={`rounded-lg px-2 py-0.5 text-[10px] font-black tracking-wider ${badge.cls}`}>
+                                {badge.text}
+                              </span>
+                              <span className="font-mono text-[10px] text-zinc-400">#{b.seq}</span>
+                            </div>
+                            <p className="mt-2 text-sm font-bold text-zinc-900 dark:text-white">
+                              {b.bowler} <span className="font-normal text-zinc-500">to</span> {b.striker}
+                            </p>
+                            {comm && (
+                              <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                                {comm.text}
+                                <span className="ml-2 inline-block rounded-md bg-zinc-200/80 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                                  {comm.source === "template" ? "template" : "AI"}
+                                </span>
+                              </p>
+                            )}
+                          </div>
+                          <div className="shrink-0 rounded-xl bg-zinc-100 px-2.5 py-1.5 text-center font-mono text-xs font-black tabular-nums text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                            {b.score.runs}/{b.score.wickets}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* CHAT TAB */}
-        {tab === "chat" && (
-          <div className="animate-tab-in rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="mb-1 text-base font-bold">Fan Chat</h2>
-            <p className="mb-3 text-xs text-zinc-500">
-              Moderated in real time (English, Hindi &amp; Tamil). Limit: 5 messages / 10 s.
-            </p>
+          {/* PREDICT */}
+          {tab === "predict" && (
+            <div className="animate-tab-in space-y-4">
+              <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-lg shadow-black/5 dark:border-zinc-800/80 dark:bg-zinc-900/85">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-lg font-black tracking-tight">Predict Next Over</h2>
+                    <p className="text-xs text-zinc-500">
+                      10 pts exact · 3 pts adjacent · Points only (no money)
+                    </p>
+                  </div>
+                  {openOver && (
+                    <span className="rounded-full bg-emerald-500/15 px-3 py-1.5 text-xs font-black text-accent ring-1 ring-emerald-500/30">
+                      Inn {openOver.innings} · Over {openOver.over} · {openOver.ballsUntilLock} balls left
+                    </span>
+                  )}
+                </div>
 
-            <div className="mb-3 max-h-[360px] space-y-2 overflow-y-auto rounded-lg bg-zinc-50 p-3 dark:bg-zinc-950">
-              {stream.chatMessages.length === 0 ? (
-                <p className="text-center text-xs text-zinc-500">No messages yet. Say hello!</p>
+                <div className="mt-5 grid grid-cols-3 gap-3">
+                  {(["0-5", "6-10", "11+"] as PredictionBucket[]).map((bucket) => {
+                    const picked = activePick?.bucket === bucket;
+                    return (
+                      <button
+                        key={bucket}
+                        type="button"
+                        disabled={predBusy || Boolean(activePick)}
+                        onClick={() => handlePredict(bucket)}
+                        className={`min-h-[82px] rounded-2xl border-2 text-center transition-all active:scale-95 disabled:opacity-75 ${
+                          picked
+                            ? "border-accent bg-accent text-zinc-950 shadow-lg shadow-emerald-500/30"
+                            : "border-zinc-200 bg-zinc-50 hover:-translate-y-0.5 hover:border-accent hover:bg-emerald-500/10 dark:border-zinc-700 dark:bg-zinc-950/70"
+                        }`}
+                      >
+                        <span className="block text-xl font-black tabular-nums">{bucket}</span>
+                        <span className="block text-[11px] font-semibold opacity-75">runs</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {!user && (
+                  <p className="mt-3 text-center text-xs text-zinc-500">
+                    Sign in to lock in your prediction.
+                  </p>
+                )}
+
+                {predMsg && (
+                  <p
+                    className={`mt-4 rounded-xl px-4 py-2.5 text-xs font-bold ${
+                      predMsg.type === "ok"
+                        ? "bg-emerald-500/15 text-accent"
+                        : "bg-rose-500/15 text-rose-400"
+                    }`}
+                  >
+                    {predMsg.text}
+                  </p>
+                )}
+              </div>
+
+              <div className="rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900/85">
+                <h3 className="mb-3 text-sm font-black tracking-tight">My Recent Picks</h3>
+                {myPredictions.length === 0 ? (
+                  <p className="text-xs text-zinc-500">No predictions yet. Pick your first over above!</p>
+                ) : (
+                  <ul className="divide-y divide-zinc-200/70 text-xs dark:divide-zinc-800/70">
+                    {myPredictions.map((p, i) => (
+                      <li key={`${p.gameNo}-${p.innings}-${p.over}-${i}`} className="flex items-center justify-between py-2.5">
+                        <span className="font-medium">
+                          G{p.gameNo} · Inn {p.innings} Ov {p.over} —{" "}
+                          <strong className="font-black text-accent">{p.bucket}</strong>
+                        </span>
+                        <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 font-mono font-bold tabular-nums dark:bg-zinc-800">
+                          {p.points !== null
+                            ? `${p.points} pts (${p.actualRuns} runs)`
+                            : p.status === "void"
+                              ? "Void"
+                              : "Pending"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* MOBILE CHAT TAB */}
+          {tab === "chat" && <div className="animate-tab-in">{renderChatCard(false)}</div>}
+
+          {/* ASK AI */}
+          {tab === "ask" && (
+            <div className="animate-tab-in space-y-4 rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-lg shadow-black/5 dark:border-zinc-800/80 dark:bg-zinc-900/85">
+              <div>
+                <h2 className="text-lg font-black tracking-tight">Ask the Match</h2>
+                <p className="text-xs text-zinc-500">
+                  Zero hallucinated numbers. Every answer is computed directly from stored balls with clickable receipt IDs.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {ASK_CHIPS.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    disabled={askBusy}
+                    onClick={() => handleAsk(chip)}
+                    className="min-h-[38px] rounded-full border border-zinc-200 bg-zinc-50 px-3 text-xs font-semibold transition hover:border-accent hover:bg-emerald-500/10 hover:text-accent dark:border-zinc-700 dark:bg-zinc-950"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void handleAsk(askInput);
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  maxLength={300}
+                  value={askInput}
+                  onChange={(e) => setAskInput(e.target.value)}
+                  placeholder={user ? "Ask about score, stats, overs..." : "Sign in to ask AI"}
+                  className="min-h-[46px] flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 text-sm transition focus:border-accent dark:border-zinc-700 dark:bg-zinc-950"
+                />
+                <button
+                  type="submit"
+                  disabled={askBusy}
+                  className="min-h-[46px] rounded-xl bg-accent px-5 text-sm font-black text-zinc-950 shadow-md shadow-emerald-500/20 hover:bg-accent-dark disabled:opacity-60"
+                >
+                  {askBusy ? "..." : "Ask"}
+                </button>
+              </form>
+
+              {askErr && (
+                <p className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-400">
+                  {askErr}
+                </p>
+              )}
+
+              <div className="space-y-3">
+                {askHistory.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="animate-ball-in rounded-2xl border border-zinc-200/80 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950/70"
+                  >
+                    <p className="text-xs font-semibold text-zinc-500">{item.q}</p>
+                    <p className="mt-1.5 text-sm font-bold leading-relaxed text-zinc-900 dark:text-white">
+                      {item.res.answer}
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px]">
+                      {item.res.asOfSeq !== undefined && (
+                        <span className="rounded-lg bg-zinc-200/80 px-2 py-1 font-mono font-semibold dark:bg-zinc-800">
+                          asOfSeq #{item.res.asOfSeq}
+                        </span>
+                      )}
+                      {item.res.evidence && item.res.evidence.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => showEvidence(item.res.evidence!)}
+                          className="rounded-lg bg-accent px-2.5 py-1 font-mono font-black text-zinc-950 shadow-sm shadow-emerald-500/25 transition hover:bg-accent-dark"
+                        >
+                          View receipt: {item.res.evidence.map((s) => `#${s}`).join(", ")} →
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* LEADERBOARD */}
+          {tab === "leaderboard" && (
+            <div className="animate-tab-in rounded-3xl border border-zinc-200/80 bg-white p-5 shadow-lg shadow-black/5 dark:border-zinc-800/80 dark:bg-zinc-900/85">
+              <h2 className="mb-1 text-lg font-black tracking-tight">Leaderboard</h2>
+              <p className="mb-4 text-xs text-zinc-500">
+                Ranked by points, exact hits, then earliest reached. Emails are never exposed.
+              </p>
+
+              {lbMe && (
+                <div className="mb-4 flex items-center justify-between rounded-2xl border border-accent/40 bg-emerald-500/10 px-4 py-3 text-xs">
+                  <span className="font-black">
+                    Your Rank: #{lbMe.rank} · {lbMe.name}
+                  </span>
+                  <span className="font-mono font-black text-accent tabular-nums">
+                    {lbMe.points} pts · {lbMe.exact} exact
+                  </span>
+                </div>
+              )}
+
+              {stream.leaderboard.length === 0 ? (
+                <p className="py-8 text-center text-xs text-zinc-500">
+                  No scored predictions yet. Lock in an over pick to take #1!
+                </p>
               ) : (
-                stream.chatMessages.map((m) => (
-                  <div key={m.id} className="rounded-lg bg-white p-2 text-xs shadow-sm dark:bg-zinc-900">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-accent">
-                        {m.userName}
-                        {m.role === "admin" ? " (Admin)" : ""}
-                      </span>
-                      <span className="text-[10px] text-zinc-400">
-                        {new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                <div className="space-y-2">
+                  {stream.leaderboard.map((row) => (
+                    <div
+                      key={row.rank}
+                      className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-xs ${
+                        row.rank === 1
+                          ? "border-amber-400/50 bg-amber-500/10"
+                          : row.rank === 2
+                            ? "border-zinc-300 bg-zinc-100/70 dark:border-zinc-700 dark:bg-zinc-800/50"
+                            : row.rank === 3
+                              ? "border-orange-500/30 bg-orange-500/5"
+                              : "border-zinc-200/70 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 font-mono text-xs font-black text-white dark:bg-zinc-800">
+                          {row.rank}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-bold text-zinc-900 dark:text-white">{row.name}</p>
+                          <p className="text-[10px] text-zinc-500">
+                            {row.exact} exact · {row.played} played
+                          </p>
+                        </div>
+                      </div>
+                      <span className="font-mono text-base font-black tabular-nums text-accent">
+                        {row.points} <span className="text-[10px] font-semibold text-zinc-500">pts</span>
                       </span>
                     </div>
-                    <p className="mt-0.5 break-words text-zinc-800 dark:text-zinc-200">{m.text}</p>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </div>
+          )}
+        </div>
 
-            <form onSubmit={handleChatSend} className="flex gap-2">
-              <input
-                type="text"
-                maxLength={200}
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                placeholder={user ? "Share your take..." : "Sign in to chat"}
-                className="min-h-[44px] flex-1 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm dark:border-zinc-700"
-              />
-              <button
-                type="submit"
-                disabled={chatBusy}
-                className="min-h-[44px] rounded-lg bg-accent px-4 text-sm font-bold text-zinc-950 hover:bg-accent-dark disabled:opacity-60"
-              >
-                Send
-              </button>
-            </form>
-            {chatErr && (
-              <p className="mt-2 rounded-lg bg-rose-500/15 px-3 py-2 text-xs text-rose-500">
-                {chatErr}
+        {/* Persistent Desktop Side Rail (Fan Chat) */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-[84px] space-y-4">
+            {renderChatCard(true)}
+            <div className="rounded-3xl border border-zinc-200/80 bg-white/90 p-4 text-xs shadow-sm dark:border-zinc-800/80 dark:bg-zinc-900/75">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                Realtime Telemetry
               </p>
-            )}
-          </div>
-        )}
-
-        {/* ASK TAB */}
-        {tab === "ask" && (
-          <div className="animate-tab-in space-y-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <div>
-              <h2 className="text-base font-bold">Ask the Match</h2>
-              <p className="text-xs text-zinc-500">
-                Every answer is computed directly from stored balls — zero invented numbers. Tap any receipt chip to highlight the exact delivery.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {ASK_CHIPS.map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  disabled={askBusy}
-                  onClick={() => handleAsk(chip)}
-                  className="min-h-[38px] rounded-full border border-zinc-300 px-3 text-xs font-medium hover:border-accent hover:bg-accent/10 dark:border-zinc-700"
-                >
-                  {chip}
-                </button>
-              ))}
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void handleAsk(askInput);
-              }}
-              className="flex gap-2"
-            >
-              <input
-                type="text"
-                maxLength={300}
-                value={askInput}
-                onChange={(e) => setAskInput(e.target.value)}
-                placeholder={user ? "Ask about score, stats, overs..." : "Sign in to ask"}
-                className="min-h-[44px] flex-1 rounded-lg border border-zinc-300 bg-transparent px-3 text-sm dark:border-zinc-700"
-              />
-              <button
-                type="submit"
-                disabled={askBusy}
-                className="min-h-[44px] rounded-lg bg-accent px-4 text-sm font-bold text-zinc-950 hover:bg-accent-dark disabled:opacity-60"
-              >
-                {askBusy ? "..." : "Ask"}
-              </button>
-            </form>
-
-            {askErr && (
-              <p className="rounded-lg bg-rose-500/15 px-3 py-2 text-xs text-rose-500">{askErr}</p>
-            )}
-
-            <div className="space-y-2">
-              {askHistory.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950"
-                >
-                  <p className="text-xs font-semibold text-zinc-500">{item.q}</p>
-                  <p className="mt-1 text-sm font-medium">{item.res.answer}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px]">
-                    {item.res.asOfSeq !== undefined && (
-                      <span className="rounded bg-zinc-200 px-1.5 py-0.5 font-mono dark:bg-zinc-800">
-                        asOfSeq #{item.res.asOfSeq}
-                      </span>
-                    )}
-                    {item.res.evidence && item.res.evidence.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => showEvidence(item.res.evidence!)}
-                        className="rounded bg-accent/20 px-2 py-0.5 font-mono font-bold text-accent hover:bg-accent/30"
-                      >
-                        Receipt: {item.res.evidence.map((s) => `#${s}`).join(", ")} →
-                      </button>
-                    )}
-                  </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 font-mono tabular-nums">
+                <div className="rounded-xl bg-zinc-100 p-2.5 dark:bg-zinc-950">
+                  <p className="text-[10px] text-zinc-500">Delay p50</p>
+                  <p className="text-sm font-black text-accent">{stream.metrics.p50Ms} ms</p>
                 </div>
-              ))}
+                <div className="rounded-xl bg-zinc-100 p-2.5 dark:bg-zinc-950">
+                  <p className="text-[10px] text-zinc-500">Gaps</p>
+                  <p className="text-sm font-black">{stream.metrics.gapsDetected}</p>
+                </div>
+              </div>
+              <Link
+                href="/proof"
+                className="mt-3 block rounded-xl border border-zinc-200 py-2 text-center font-bold transition hover:border-accent hover:text-accent dark:border-zinc-800"
+              >
+                Open Live Proof Console →
+              </Link>
             </div>
           </div>
-        )}
-
-        {/* LEADERBOARD TAB */}
-        {tab === "leaderboard" && (
-          <div className="animate-tab-in rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <h2 className="mb-1 text-base font-bold">Leaderboard</h2>
-            <p className="mb-3 text-xs text-zinc-500">
-              Ranked by points, exact hits, then earliest reached. Emails are never shown.
-            </p>
-
-            {lbMe && (
-              <div className="mb-3 flex items-center justify-between rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-xs">
-                <span className="font-bold">
-                  Your Rank: #{lbMe.rank} ({lbMe.name})
-                </span>
-                <span className="tabular-nums font-semibold">
-                  {lbMe.points} pts · {lbMe.exact} exact
-                </span>
-              </div>
-            )}
-
-            {stream.leaderboard.length === 0 ? (
-              <p className="py-4 text-center text-xs text-zinc-500">
-                No scored predictions yet. Predict an over to climb the board!
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-zinc-200 text-zinc-500 dark:border-zinc-800">
-                    <tr>
-                      <th className="py-2 pr-2">#</th>
-                      <th className="py-2 pr-2">Fan</th>
-                      <th className="py-2 pr-2 text-right">Pts</th>
-                      <th className="py-2 pr-2 text-right">Exact</th>
-                      <th className="py-2 text-right">Played</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                    {stream.leaderboard.map((row) => (
-                      <tr key={row.rank}>
-                        <td className="py-2 pr-2 font-mono font-bold">{row.rank}</td>
-                        <td className="py-2 pr-2 font-medium">{row.name}</td>
-                        <td className="py-2 pr-2 text-right font-bold tabular-nums text-accent">
-                          {row.points}
-                        </td>
-                        <td className="py-2 pr-2 text-right tabular-nums">{row.exact}</td>
-                        <td className="py-2 text-right tabular-nums text-zinc-500">{row.played}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        )}
+        </aside>
       </main>
 
       <AuthModal

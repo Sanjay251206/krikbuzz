@@ -95,6 +95,9 @@ export async function createDatabase(config: AppConfig): Promise<Database> {
       ? false
       : { rejectUnauthorized: false },
   });
+  pool.on("error", (err) => {
+    console.error("[db] Idle pool client error:", err.message);
+  });
 
   // Dedicated client for advisory lock so only one server instance bowls
   let lockClient: pg.PoolClient | null = null;
@@ -140,6 +143,10 @@ export async function createDatabase(config: AppConfig): Promise<Database> {
     async tryAdvisoryLock(key: number): Promise<boolean> {
       if (!lockClient) {
         lockClient = await pool.connect();
+        lockClient.on("error", (err) => {
+          console.error("[db] Advisory lock client reset:", err.message);
+          lockClient = null;
+        });
       }
       const res = await lockClient.query<{ locked: boolean }>(
         "SELECT pg_try_advisory_lock($1) AS locked",

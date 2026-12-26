@@ -1,0 +1,31 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Real-time cricket match centre with grounded AI commentary, predictions, and moderated fan chat",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @krikbuzz/schema && npm run build -w @krikbuzz/rules && npm run build -w @krikbuzz/server && npm run build -w @krikbuzz/web",
+    "build:packages": "npm run build -w @krikbuzz/schema && npm run build -w @krikbuzz/rules",
+    "build:server": "npm run build:packages && npm run build -w @krikbuzz/server",
+    "build:web": "npm run build:packages && npm run build -w @krikbuzz/web",
+    "dev:server": "npm run dev -w @krikbuzz/server",
+    "dev:web": "npm run dev -w @krikbuzz/web",
+    "start": "npm run start -w @krikbuzz/server",
+    "migrate": "npm run migrate -w @krikbuzz/server",
+    "seed": "npm run seed -w @krikbuzz/server",
+    "test": "npm run test -w @krikbuzz/rules && npm run test -w @krikbuzz/server",
+    "test:unit": "npm run test -w @krikbuzz/rules",
+    "test:server": "npm run test -w @krikbuzz/server",
+    "test:contract": "npm run test:contract -w @krikbuzz/server",
+    "test:load": "npm run test:load -w @krikbuzz/server",
+    "test:ai": "npm run test:ai -w @krikbuzz/server",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

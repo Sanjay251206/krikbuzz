@@ -87,7 +87,10 @@ export function Scoreboard({ snapshot, status, cutCountdown }: ScoreboardProps) 
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wider ${statusBadge.cls}`}
               >
                 {statusBadge.dot && (
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-live-ring absolute inline-flex h-full w-full rounded-full bg-accent" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+                  </span>
                 )}
                 {statusBadge.text}
               </span>
@@ -107,7 +110,10 @@ export function Scoreboard({ snapshot, status, cutCountdown }: ScoreboardProps) 
           </div>
 
           <div className="text-right">
-            <div className="text-3xl font-black tracking-tight tabular-nums leading-none">
+            <div
+              key={`${snapshot.score.runs}-${snapshot.score.wickets}-${snapshot.score.overs}`}
+              className="animate-score-pop inline-block text-3xl font-black tracking-tight tabular-nums leading-none"
+            >
               {snapshot.score.runs}
               <span className="text-zinc-400">/{snapshot.score.wickets}</span>
               <span className="ml-2 text-sm font-semibold text-zinc-500">

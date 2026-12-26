@@ -92,6 +92,45 @@ export default function MatchCentrePage() {
   // Leaderboard me row
   const [lbMe, setLbMe] = useState<{ rank: number; name: string; points: number; exact: number; played: number } | null>(null);
 
+  // Brief celebration toast on FOUR / SIX / WICKET
+  const [eventToast, setEventToast] = useState<{ seq: number; label: string; cls: string } | null>(null);
+  const lastToastedSeqRef = useRef<number>(0);
+
+  useEffect(() => {
+    const newest = stream.balls[0];
+    if (!newest || newest.seq === lastToastedSeqRef.current) return;
+    if (lastToastedSeqRef.current === 0) {
+      lastToastedSeqRef.current = newest.seq;
+      return;
+    }
+    lastToastedSeqRef.current = newest.seq;
+    if (newest.wicket) {
+      setEventToast({
+        seq: newest.seq,
+        label: `WICKET! ${newest.wicket.playerOut}`,
+        cls: "bg-rose-600 text-white shadow-rose-500/40",
+      });
+    } else if (newest.runsBat === 6) {
+      setEventToast({
+        seq: newest.seq,
+        label: `SIX! ${newest.striker}`,
+        cls: "bg-amber-400 text-zinc-950 shadow-amber-400/40",
+      });
+    } else if (newest.runsBat === 4) {
+      setEventToast({
+        seq: newest.seq,
+        label: `FOUR! ${newest.striker}`,
+        cls: "bg-accent text-zinc-950 shadow-emerald-500/40",
+      });
+    }
+  }, [stream.balls]);
+
+  useEffect(() => {
+    if (!eventToast) return;
+    const t = setTimeout(() => setEventToast(null), 2400);
+    return () => clearTimeout(t);
+  }, [eventToast]);
+
   const handleClerkToken = useCallback((t: string | null, u: PublicUser | null) => {
     setToken(t);
     setUser(u);
@@ -338,11 +377,21 @@ export default function MatchCentrePage() {
         </div>
       </nav>
 
+      {/* Live event celebration toast (FOUR / SIX / WICKET) */}
+      {eventToast && (
+        <div
+          key={eventToast.seq}
+          className={`animate-event-toast pointer-events-none fixed left-1/2 top-20 z-50 rounded-full px-5 py-2 text-sm font-black tracking-wide shadow-xl ${eventToast.cls}`}
+        >
+          {eventToast.label}
+        </div>
+      )}
+
       {/* Main Content */}
       <main className="mx-auto w-full max-w-3xl flex-1 px-3 py-3 pb-10">
         {/* LIVE FEED TAB */}
         {tab === "live" && (
-          <div className="space-y-2">
+          <div className="animate-tab-in space-y-2">
             {highlightedSeqs.size > 0 && (
               <div className="flex items-center justify-between rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
                 <span>
@@ -375,7 +424,7 @@ export default function MatchCentrePage() {
                         if (el) ballRowRefs.current.set(b.seq, el);
                         else ballRowRefs.current.delete(b.seq);
                       }}
-                      className={`rounded-xl border border-l-4 p-3.5 shadow-sm transition ${
+                      className={`animate-ball-in rounded-xl border border-l-4 p-3.5 shadow-sm transition hover:shadow-md ${
                         isHighlighted
                           ? "border-amber-400 border-l-amber-400 bg-amber-500/10 ring-2 ring-amber-400/50"
                           : b.wicket
@@ -426,7 +475,7 @@ export default function MatchCentrePage() {
 
         {/* PREDICT TAB */}
         {tab === "predict" && (
-          <div className="space-y-4">
+          <div className="animate-tab-in space-y-4">
             <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -512,7 +561,7 @@ export default function MatchCentrePage() {
 
         {/* CHAT TAB */}
         {tab === "chat" && (
-          <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="animate-tab-in rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <h2 className="mb-1 text-base font-bold">Fan Chat</h2>
             <p className="mb-3 text-xs text-zinc-500">
               Moderated in real time (English, Hindi &amp; Tamil). Limit: 5 messages / 10 s.
@@ -566,7 +615,7 @@ export default function MatchCentrePage() {
 
         {/* ASK TAB */}
         {tab === "ask" && (
-          <div className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="animate-tab-in space-y-3 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <div>
               <h2 className="text-base font-bold">Ask the Match</h2>
               <p className="text-xs text-zinc-500">
@@ -648,7 +697,7 @@ export default function MatchCentrePage() {
 
         {/* LEADERBOARD TAB */}
         {tab === "leaderboard" && (
-          <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="animate-tab-in rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
             <h2 className="mb-1 text-base font-bold">Leaderboard</h2>
             <p className="mb-3 text-xs text-zinc-500">
               Ranked by points, exact hits, then earliest reached. Emails are never shown.

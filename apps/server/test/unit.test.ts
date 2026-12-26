@@ -65,6 +65,8 @@ test("AI commentary validator rejects unknown numbers, unknown names, milestones
 
   // Unknown number (e.g. team total 28 or hallucinated 150)
   assert.equal(validateCommentary("Arjun Nair hits 4 to bring up 150!", sampleBall).ok, false);
+  // Unknown spelled-out number word
+  assert.equal(validateCommentary("Arjun Nair smashes twelve runs off Farhan Qureshi!", sampleBall).ok, false);
   // Milestone claim
   assert.equal(validateCommentary("What a historic century from Arjun Nair!", sampleBall).ok, false);
   // Unknown player name

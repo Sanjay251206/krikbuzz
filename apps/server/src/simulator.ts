@@ -390,7 +390,8 @@ export class MatchSimulator {
         this.hub.broadcast(matchId, {
           type: "leaderboard",
           matchId,
-          leaderboard,
+          // Push top 20 on WS to save egress bandwidth (full top 100 available via REST)
+          leaderboard: leaderboard.slice(0, 20),
           ts: Date.now(),
         });
       }).catch(() => {});

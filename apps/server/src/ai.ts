@@ -69,11 +69,21 @@ export function templateCommentary(ball: BallMessage): string {
   return `Dot ball — ${b} keeps ${s} quiet.`;
 }
 
+const NUMBER_WORDS = new Map<string, number>([
+  ["zero", 0], ["one", 1], ["two", 2], ["three", 3], ["four", 4],
+  ["five", 5], ["six", 6], ["seven", 7], ["eight", 8], ["nine", 9],
+  ["ten", 10], ["eleven", 11], ["twelve", 12], ["thirteen", 13],
+  ["fourteen", 14], ["fifteen", 15], ["sixteen", 16], ["seventeen", 17],
+  ["eighteen", 18], ["nineteen", 19], ["twenty", 20], ["thirty", 30],
+  ["forty", 40], ["fifty", 50], ["sixty", 60], ["seventy", 70],
+  ["eighty", 80], ["ninety", 90], ["hundred", 100], ["thousand", 1000],
+]);
+
 /**
  * Strict guardrail validator for AI commentary:
  * - max 160 chars
  * - no claims of records or milestones
- * - every number in output must appear in this ball's facts (or be 0/1/2/3/4/6 matching the delivery)
+ * - every number (digit OR word) in output must appear in this ball's facts
  * - no unknown capitalized multi-word names outside this ball's participants
  */
 export function validateCommentary(text: string, ball: BallMessage): { ok: boolean; reason?: string } {
@@ -100,6 +110,15 @@ export function validateCommentary(text: string, ball: BallMessage): { ok: boole
   for (const n of foundNums) {
     if (!allowedNums.has(n)) {
       return { ok: false, reason: `unknown_number:${n}` };
+    }
+  }
+
+  // Check spelled-out number words (skip "one" when used conversationally as a pronoun? No — strict check)
+  const words = lower.match(/\b[a-z]+\b/g) ?? [];
+  for (const w of words) {
+    const val = NUMBER_WORDS.get(w);
+    if (val !== undefined && val >= 2 && !allowedNums.has(String(val))) {
+      return { ok: false, reason: `unknown_number_word:${w}` };
     }
   }
 
@@ -171,7 +190,8 @@ async function fetchLlmText(
         body: JSON.stringify({
           model: config.groqModel,
           temperature: jsonMode ? 0 : 0.4,
-          max_tokens: 120,
+          // Allow headroom for reasoning tokens on gpt-oss models
+          max_tokens: 300,
           ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
           messages: [
             { role: "system", content: systemPrompt },

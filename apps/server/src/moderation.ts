@@ -221,7 +221,8 @@ Return ONLY valid JSON: {"allow":true|false,"category":"ok"|"profanity"|"hate"|"
         body: JSON.stringify({
           model: config.groqModel,
           temperature: 0,
-          max_tokens: 60,
+          // gpt-oss models emit internal reasoning tokens before the JSON content
+          max_tokens: 256,
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: systemPrompt },

@@ -5,9 +5,10 @@
 Real-time cricket match centre with sequenced WebSocket ball streaming, deterministic reconnect replay, grounded AI commentary and Q&A with evidence receipts, race-free over predictions, and multilingual moderated fan chat.
 
 ## Live Links
-- Web App (Vercel): *Pending deployment*
-- API / WebSocket Server (Render): *Pending deployment*
-- Demo Fan Login: `fan@krikbuzz.local` (password configured via `DEMO_FAN_PASSWORD` env var)
+- **Web App (Vercel):** https://krikbuzz-lime.vercel.app
+- **Live Proof Console:** https://krikbuzz-lime.vercel.app/proof
+- **API / WebSocket Server (Render Free):** https://krikbuzz-lfho.onrender.com (`GET /api/health`)
+- **Demo Fan Login (for API contract tests):** `fan@krikbuzz.local` (password configured via `DEMO_FAN_PASSWORD` env var; web UI uses real **Clerk Core 3** Email OTP auth)
 
 ## Authentication & Roles (Clerk + Competition JWT Contract)
 - **Primary Web Auth**: **Clerk Core 3** (`@clerk/nextjs` v7 in `apps/web`, `@clerk/backend` v3 in `apps/server`) providing real email OTP sign-up, `<SignInButton>`, `<SignUpButton>`, and `<UserButton>`. Clerk session tokens (RS256) are verified on the server and automatically synced into the Supabase Postgres `users` table (`role = 'fan'` by default).
@@ -97,8 +98,9 @@ All results below were measured locally against Node.js v22.18.0 with embedded P
 | `@krikbuzz/server` unit tests | **5/5 passed** | Sliding-window rate limiter (rejected attempts counted), EN/HI/TA + obfuscated moderation, cricket slang allowlist, AI commentary validator, fact hash |
 | Contract & concurrency suite | **1/1 suite passed** | Health, signup role escalation blocked, 409 duplicate, 401 bad login, admin-only simulate, ordered replay, **20 parallel predictions -> 1×201 & 19×409**, no emails in leaderboard, chat 422/429, Ask 401/200 receipt |
 | AI Ask evaluation (40 questions) | **40/40 passed (100.0%)** | 25 factual match questions + 15 refusals (forecasts, opinions, other matches, unknown players, prompt injections) |
-| 50-client WS load test (10 dropped & reconnected) | **PASS** | `p50: 11 ms`, `p99: 100 ms`, `max: 112 ms`, `duplicates: 0`, `gaps: 0`, `missingComparedToRest: 0` |
-| Next.js production build | **PASS** | `/` (6.61 kB, 116 kB First Load JS), `/proof` (1.67 kB, 111 kB First Load JS) |
+| 50-client WS load test (**local**, embedded PGlite) | **PASS** | `p50: 11 ms`, `p99: 100 ms`, `max: 112 ms`, `duplicates: 0`, `gaps: 0`, `missingComparedToRest: 0` |
+| 50-client WS load test (**live**, Render Free Singapore → Supabase `eu-west-1`) | **0 LOSS** | `50/50` connected, `10` dropped & reconnected, **`duplicates: 0`, `gaps: 0`, `missingComparedToRest: 0`**. Raw `Date.now() - msg.ts`: `p50: 2012 ms`, `p99: 10310 ms`, `max: 12727 ms` *(honest note: Render Free has `0.1` vCPU, is cross-region from `eu-west-1`, and `load.ts` includes replayed balls' older `ts` without clock-offset correction. Moving Render to **Frankfurt** and upgrading off `0.1` vCPU is the primary lever to hit `< 1 s` globally.)* |
+| Next.js production build (Vercel) | **PASS** | Live at https://krikbuzz-lime.vercel.app (HTTP `200`) |
 
 ## Free-Tier Limits & Known Assumptions
 - Designed strictly for free tiers (Vercel Hobby, Render Free, Supabase Free, Gemini/Groq free APIs).
